@@ -98,6 +98,7 @@ RUN apt update && apt install -y \
     bash \
     default-jre \
     fontconfig \
+    git \
     graphviz \
     imagemagick \
     libnss3 \
@@ -108,6 +109,7 @@ RUN apt update && apt install -y \
     nodejs \
     npm \
     openbox \
+    python3 \
     rsync \
     sed \
     software-properties-common \
@@ -219,6 +221,19 @@ RUN export DRAWIO_DEB=drawio-${TARGETPLATFORM#linux/}-${DRAWIO_RELEASE}.deb && \
     wget https://github.com/jgraph/drawio-desktop/releases/download/v${DRAWIO_RELEASE}/${DRAWIO_DEB} && \
     dpkg -i ${DRAWIO_DEB} && \
     rm ${DRAWIO_DEB}
+
+ENV PAGEFIND_VERSION=1.3.0
+
+# Install Pagefind static binary for static HTML documentation search indexing.
+RUN if [ "${TARGETPLATFORM}" = "linux/arm64" ]; \
+    then PAGEFIND_ARCH="aarch64"; \
+    elif [ "${TARGETPLATFORM}" = "linux/amd64" ]; \
+    then PAGEFIND_ARCH="x86_64"; \
+    else echo "Unsupported architecture '${TARGETPLATFORM}'"; exit 1; \
+    fi && \
+    wget -qO /tmp/pagefind.tar.gz "https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/pagefind-v${PAGEFIND_VERSION}-${PAGEFIND_ARCH}-unknown-linux-musl.tar.gz" && \
+    tar -xzf /tmp/pagefind.tar.gz -C /usr/local/bin pagefind && \
+    rm /tmp/pagefind.tar.gz
 
 # Copy Typst
 COPY --from=build-typst /usr/local/cargo/bin/typst /usr/local/bin
